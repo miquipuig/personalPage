@@ -39,6 +39,7 @@ import { imageWidth, SelectedImage } from './image-width.plugin';
 import { codeBlock, trailingParagraph } from './code-block.plugin';
 import { contextTools } from './table.plugin';
 import { BlogService } from '../../../services/blog.service';
+import { relatedInLang } from '../../../shared/blog-lang.util';
 import { MediaPickerComponent } from '../media-picker/media-picker.component';
 
 @Component({
@@ -566,7 +567,7 @@ export class AdminEditorComponent implements OnInit, AfterViewInit, OnDestroy {
     this.blogService.listPosts().subscribe({
       next: (res: any) => {
         const all: any[] = res?.posts ?? [];
-        this.previewRelated = all.filter((p) => String(p.id) !== String(this.id)).slice(0, 5);
+        this.previewRelated = relatedInLang(all, { id: this.id, language: this.language, translationGroup: this.translationGroup }).slice(0, 5);
       },
       error: () => { this.previewRelated = []; },
     });

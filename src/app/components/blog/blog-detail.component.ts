@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { renderMarkdown, estimateReadingMinutes } from '../../shared/markdown.util';
 import { BlogService } from '../../services/blog.service';
+import { postLang, relatedInLang, rememberLang } from '../../shared/blog-lang.util';
 
 const SITE = 'https://miquelpuig.studio';
 
@@ -278,7 +279,8 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   private loadRelated(current: any) {
     this.blogService.listPosts().subscribe({
       next: (res: any) => {
-        const all: any[] = (res?.posts ?? []).filter((p: any) => p.slug !== current.slug);
+        // Same language only, and never the post's own translations.
+        const all: any[] = relatedInLang(res?.posts ?? [], current);
         const myTags = new Set<string>((current.tags ?? []).map((t: string) => t.toLowerCase()));
         // Rank by number of shared tags, then by recency.
         const scored = all.map((p) => ({
@@ -338,6 +340,8 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
         } else {
           this.post = post;
           this.translations = response?.translations ?? [];
+          // Reading a version makes its language the one the blog lists show.
+          rememberLang(postLang(post));
           this.setSeo(post);
           const rendered = renderMarkdown(post.content ?? '');
           this.html = this.sanitizer.bypassSecurityTrustHtml(rendered);

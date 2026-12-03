@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BlogService } from '../../services/blog.service';
+import { availableLangs, pickLang, postsInLang, rememberLang } from '../../shared/blog-lang.util';
 
 @Component({
   selector: 'app-blog-list',
@@ -30,6 +31,7 @@ export class BlogListComponent implements OnInit {
   setLang(l: string): void {
     this.activeLang = l;
     this.page = 1;
+    rememberLang(l);
   }
 
   langLabel(l: string): string {
@@ -37,22 +39,15 @@ export class BlogListComponent implements OnInit {
   }
 
   get availableLangs(): string[] {
-    const set = new Set<string>();
-    for (const p of this.posts) set.add(p.language || 'ca');
-    return [...set];
+    return availableLangs(this.posts);
   }
 
   ngOnInit() {
-    if (typeof navigator !== 'undefined') {
-      const n = (navigator.language || '').slice(0, 2).toLowerCase();
-      if (n) this.activeLang = n;
-    }
     this.blogService.listPosts().subscribe({
       next: (response: any) => {
         this.posts = response?.posts ?? [];
-        // If the browser language isn't among the posts, fall back to one present.
-        const langs = this.availableLangs;
-        if (langs.length && !langs.includes(this.activeLang)) this.activeLang = langs[0];
+        // Last chosen language, else the browser's, else the newest post's.
+        this.activeLang = pickLang(this.posts);
         this.loaded = true;
       },
       error: (error) => {
@@ -68,21 +63,15 @@ export class BlogListComponent implements OnInit {
     setTimeout(() => { this.isSectionActive = true; }, 50);
   }
 
-  // One post per translation group, preferring the active language.
-  get collapsedPosts(): any[] {
-    const groups = new Map<string, any>();
-    for (const p of this.posts) {
-      const key = p.translationGroup || ('s:' + p.id);
-      const cur = groups.get(key);
-      if (!cur) { groups.set(key, p); continue; }
-      if (p.language === this.activeLang && cur.language !== this.activeLang) groups.set(key, p);
-    }
-    return [...groups.values()];
+  // Only the posts written in the active language (one per translation group).
+  // Versions in other languages are never mixed in as a fallback.
+  get langPosts(): any[] {
+    return postsInLang(this.posts, this.activeLang);
   }
 
-  // Tag + free-text filter (applied before pagination), on the collapsed list.
+  // Tag + free-text filter (applied before pagination), on the language's posts.
   get filteredPosts(): any[] {
-    let list = this.collapsedPosts;
+    let list = this.langPosts;
     if (this.activeTag) {
       const t = this.activeTag.toLowerCase();
       list = list.filter((p) => (p.tags ?? []).some((tag: string) => tag.toLowerCase() === t));
