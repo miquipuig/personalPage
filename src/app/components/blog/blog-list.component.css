@@ -28,6 +28,14 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  /* Rendered as links (/blog/<lang>), styled as segmented buttons. */
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.lang-btn:hover {
+  color: #fff;
 }
 
 .lang-btn + .lang-btn {

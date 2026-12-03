@@ -10,6 +10,7 @@
       [bodyHtml]="html"
       [tags]="post.tags"
       [translations]="translations"
+      [language]="post.language"
       [relatedPosts]="relatedPosts"
       [showBackLink]="false">
     </app-post-view>
@@ -61,13 +62,13 @@
         Thanks! Your comment was submitted and will appear once it's reviewed.
       </div>
 
-      <a routerLink="/blog" class="back-link">&larr; Back to blog</a>
+      <a [routerLink]="backLink" class="back-link">&larr; Back to blog</a>
     </div>
 
     <div class="post-not-found" *ngIf="loaded && notFound">
       <h1>Post not found</h1>
       <p>The post you are looking for does not exist.</p>
-      <a routerLink="/blog" class="back-link">&larr; Back to Blog</a>
+      <a [routerLink]="backLink" class="back-link">&larr; Back to Blog</a>
     </div>
   </div>
 </section><!-- End Blog Detail Section -->

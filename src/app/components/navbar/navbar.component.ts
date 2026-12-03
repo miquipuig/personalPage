@@ -2,6 +2,8 @@ import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
+import { BlogService } from 'src/app/services/blog.service';
+import { guessLang, listLink, pickLang } from 'src/app/shared/blog-lang.util';
 
 @Component({
   selector: 'app-navbar',
@@ -16,6 +18,18 @@ export class NavbarComponent {
   sectionsList = ['/', 'about', 'resume', 'contact', 'blog'];
   fullRoute = '';
   userMenu = false;
+  // "Blog" opens the list in the reader's current language (/blog/<lang>):
+  // remembered choice, else the browser's, else the newest post's.
+  // Evaluated on change detection, so it follows the remembered language as
+  // soon as it changes (list switcher, opening a post); the array is cached
+  // per language so routerLink doesn't see a new input every cycle.
+  get blogLink(): any[] {
+    const lang = this.blogPosts ? pickLang(this.blogPosts) : guessLang();
+    if (this.blogLinkCache[1] !== lang) this.blogLinkCache = listLink(lang);
+    return this.blogLinkCache;
+  }
+  private blogLinkCache: any[] = [];
+  private blogPosts: any[] | null = null;
   @Output() scrollToSection = new EventEmitter<any>();
 
 
@@ -39,10 +53,14 @@ export class NavbarComponent {
     }
   }
 
-  constructor(private router: Router, private route: ActivatedRoute, public auth: AuthService) { }
-  
+  constructor(private router: Router, private route: ActivatedRoute, public auth: AuthService, private blog: BlogService) { }
+
   ngOnInit() {
     this.activeSection = '/';
+    this.blog.listPosts().subscribe({
+      next: (res: any) => { this.blogPosts = res?.posts ?? []; },
+      error: () => {},
+    });
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {

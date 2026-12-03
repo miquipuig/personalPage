@@ -2,11 +2,11 @@
   <div class="about-me container c_custom">
     <div class="home-blog-head">
       <h2 class="home-blog-title">Darreres publicacions</h2>
-      <a routerLink="/blog" class="home-blog-more">Veure'n més &rarr;</a>
+      <a [routerLink]="moreLink" class="home-blog-more">Veure'n més &rarr;</a>
     </div>
 
     <div class="home-blog-grid">
-      <a class="hb-card" *ngFor="let post of posts" [routerLink]="['/blog', post.slug]">
+      <a class="hb-card" *ngFor="let post of posts" [routerLink]="postLink(post)">
         <div class="hb-cover" *ngIf="post.coverImage">
           <img [src]="post.coverImage" [alt]="post.title" />
         </div>

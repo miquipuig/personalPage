@@ -1,13 +1,12 @@
 import { Component, HostListener, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, Location, isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeHtml, Title, Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { renderMarkdown, estimateReadingMinutes } from '../../shared/markdown.util';
 import { BlogService } from '../../services/blog.service';
-import { postLang, relatedInLang, rememberLang } from '../../shared/blog-lang.util';
-
-const SITE = 'https://miquelpuig.studio';
+import { guessLang, listLink, postLang, postPath, relatedInLang, rememberLang } from '../../shared/blog-lang.util';
+import { SITE, applyBlogHead, clearBlogHead } from '../../shared/blog-seo.util';
 
 @Component({
   selector: 'app-blog-detail',
@@ -168,6 +167,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
     private sanitizer: DomSanitizer,
     private titleService: Title,
     private meta: Meta,
+    private location: Location,
     @Inject(DOCUMENT) private doc: Document,
     @Inject(PLATFORM_ID) platformId: Object
   ) {
@@ -190,28 +190,31 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
   private setSeo(post: any): void {
     const title = `${post.title} — Miquel Puig`;
     const desc = post.excerpt || '';
-    const url = `${SITE}/blog/${post.slug}`;
+    const url = SITE + postPath(post);
     const img = post.coverImage ? this.absolutize(post.coverImage) : '';
-    this.titleService.setTitle(title);
-    this.meta.updateTag({ name: 'description', content: desc });
+    // hreflang: every language version (self + linked translations).
+    const versions = [post, ...(this.translations || [])];
+    applyBlogHead(this.doc, this.titleService, this.meta, {
+      title,
+      description: desc,
+      url,
+      lang: postLang(post),
+      type: 'article',
+      image: img || undefined,
+      alternates: versions.length > 1
+        ? versions.map((v: any) => ({ lang: postLang(v), url: SITE + postPath(v) }))
+        : undefined,
+      feedLang: postLang(post),
+    });
+    // og:title is the bare post title (the <title> carries the site suffix).
     this.meta.updateTag({ property: 'og:title', content: post.title });
-    this.meta.updateTag({ property: 'og:description', content: desc });
-    this.meta.updateTag({ property: 'og:type', content: 'article' });
-    this.meta.updateTag({ property: 'og:url', content: url });
-    this.meta.updateTag({ name: 'twitter:card', content: img ? 'summary_large_image' : 'summary' });
     this.meta.updateTag({ name: 'twitter:title', content: post.title });
-    this.meta.updateTag({ name: 'twitter:description', content: desc });
-    if (img) {
-      this.meta.updateTag({ property: 'og:image', content: img });
-      this.meta.updateTag({ name: 'twitter:image', content: img });
-    }
-    this.setCanonical(url);
-    this.setHreflang(post);
     this.setJsonLd({
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: post.title,
       description: desc,
+      inLanguage: postLang(post),
       image: img || undefined,
       datePublished: post.publishedAt || undefined,
       dateModified: post.updatedAt || undefined,
@@ -220,36 +223,21 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  private setCanonical(url: string): void {
-    let link = this.doc.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!link) {
-      link = this.doc.createElement('link');
-      link.setAttribute('rel', 'canonical');
-      this.doc.head.appendChild(link);
-    }
-    link.setAttribute('href', url);
+  // Old /blog/<slug> links (or a wrong language segment) show the article but
+  // put its canonical /blog/<lang>/<slug> in the address bar. The server already
+  // 301s these on a full page load; this covers in-app navigation.
+  // "Back to blog": the list in the post's language (else the reader's).
+  get backLink(): any[] {
+    return listLink(this.post ? postLang(this.post) : guessLang());
   }
 
-  // hreflang alternates: list every language version (self + linked
-  // translations) so search engines serve the right one. Also set <html lang>.
-  private setHreflang(post: any): void {
-    for (const el of Array.from(this.doc.querySelectorAll('link[rel="alternate"][data-hreflang]'))) {
-      el.parentNode?.removeChild(el);
-    }
-    this.doc.documentElement.setAttribute('lang', post.language || 'ca');
-    const versions = [
-      { lang: post.language || 'ca', slug: post.slug },
-      ...(this.translations || []).map((t: any) => ({ lang: t.language || 'ca', slug: t.slug })),
-    ];
-    if (versions.length < 2) return;
-    const def = versions.find((v) => v.lang === 'ca') || versions[0];
-    for (const v of [...versions, { lang: 'x-default', slug: def.slug }]) {
-      const link = this.doc.createElement('link');
-      link.setAttribute('rel', 'alternate');
-      link.setAttribute('hreflang', v.lang);
-      link.setAttribute('href', `${SITE}/blog/${v.slug}`);
-      link.setAttribute('data-hreflang', '1');
-      this.doc.head.appendChild(link);
+  private fixAddress(post: any): void {
+    if (!this.isBrowser) return;
+    const canonical = postPath(post);
+    const current = this.location.path(false).split('?')[0];
+    if (current !== canonical) {
+      const q = this.location.path(true).split('?')[1];
+      this.location.replaceState(canonical, q ? q.split('#')[0] : '');
     }
   }
 
@@ -274,6 +262,8 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.paramsSub?.unsubscribe();
+    clearBlogHead(this.doc, this.meta);
+    this.doc.getElementById('blog-jsonld')?.remove();
   }
 
   private loadRelated(current: any) {
@@ -343,6 +333,7 @@ export class BlogDetailComponent implements OnInit, OnDestroy {
           // Reading a version makes its language the one the blog lists show.
           rememberLang(postLang(post));
           this.setSeo(post);
+          this.fixAddress(post);
           const rendered = renderMarkdown(post.content ?? '');
           this.html = this.sanitizer.bypassSecurityTrustHtml(rendered);
           this.readingMinutes = estimateReadingMinutes(post.content ?? '');

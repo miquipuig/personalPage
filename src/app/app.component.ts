@@ -57,8 +57,9 @@ export class AppComponent implements AfterViewInit, OnInit {
     if (p === '/about') return 'about';
     if (p === '/resume') return 'resume';
     if (p === '/contact') return 'contact';
-    if (p === '/blog') return 'blog';
-    const m = p.match(/^\/blog\/(.+)$/);
+    // /blog, /blog/<lang> -> list; /blog/<lang>/<slug> (or legacy /blog/<slug>) -> post.
+    if (p === '/blog' || /^\/blog\/(ca|es|en)$/.test(p)) return 'blog';
+    const m = p.match(/^\/blog\/(?:(?:ca|es|en)\/)?([^/]+)$/);
     return m ? 'post:' + m[1] : null;
   }
 
@@ -109,7 +110,7 @@ export class AppComponent implements AfterViewInit, OnInit {
     if (!this.isBrowser) return;
     if ((ev.key !== 'a' && ev.key !== 'A') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const path = this.router.url.split('?')[0].split('#')[0];
-    if (path !== '/' && path !== '' && path !== '/blog') return; // home or blog only
+    if (path !== '/' && path !== '' && !/^\/blog(\/(ca|es|en))?$/.test(path)) return; // home or blog lists only
     const t = ev.target as HTMLElement | null;
     const tag = t?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;

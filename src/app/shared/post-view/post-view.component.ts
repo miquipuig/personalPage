@@ -1,6 +1,7 @@
 import { Component, ElementRef, Inject, Input, OnChanges, OnDestroy, PLATFORM_ID, SimpleChanges } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { SafeHtml } from '@angular/platform-browser';
+import { listLink, postLink } from '../blog-lang.util';
 
 interface TocItem { id: string; text: string; level: number; }
 
@@ -23,6 +24,10 @@ export class PostViewComponent implements OnChanges, OnDestroy {
   @Input() relatedPosts: any[] = [];
   @Input() tags: string[] = [];
   @Input() translations: any[] = [];
+  // The post's language: tag and back links point at that language's list.
+  @Input() language = 'ca';
+  readonly postLink = postLink;
+  get listLink(): any[] { return listLink(this.language); }
   // In preview mode the related cards and the back link don't navigate.
   @Input() preview = false;
   // The detail page hides the built-in back link and renders its own after the

@@ -7,11 +7,35 @@
 // reachable from the post's own language switcher.
 
 export const BLOG_LANGS = ['ca', 'es', 'en'];
+export const DEFAULT_BLOG_LANG = 'ca';
+
+// URL scheme (language in the path, see personalServer/src/seo/blogUrls.ts):
+//   /blog                 hub (x-default): the app sends readers on to their list
+//   /blog/<lang>          list of the posts written in <lang>
+//   /blog/<lang>/<slug>   article (canonical)
+//   /blog/<slug>          legacy article URL (the server 301s it)
+// Language codes are reserved, so a post is never slugged "ca", "es" or "en".
+export function isBlogLang(s: any): boolean {
+  return typeof s === 'string' && BLOG_LANGS.includes(s);
+}
+
+export function listLink(lang: string): any[] {
+  return ['/blog', isBlogLang(lang) ? lang : DEFAULT_BLOG_LANG];
+}
+
+export function postLink(p: any): any[] {
+  return ['/blog', postLang(p), p?.slug];
+}
+
+export function postPath(p: any): string {
+  return `/blog/${postLang(p)}/${encodeURIComponent(p?.slug ?? '')}`;
+}
 
 const STORAGE_KEY = 'blogLang';
 
 export function postLang(p: any): string {
-  return (p?.language || 'ca').toString().toLowerCase();
+  const l = (p?.language || DEFAULT_BLOG_LANG).toString().toLowerCase();
+  return isBlogLang(l) ? l : DEFAULT_BLOG_LANG;
 }
 
 // Languages that have at least one post, in the order they first appear
@@ -74,5 +98,18 @@ export function browserLang(): string {
 export function pickLang(posts: any[], candidates: string[] = [storedLang(), browserLang()]): string {
   const langs = availableLangs(posts);
   for (const c of candidates) if (c && langs.includes(c)) return c;
-  return langs[0] || 'ca';
+  return langs[0] || DEFAULT_BLOG_LANG;
+}
+
+// Best guess before the post list is known (same preference order).
+export function guessLang(candidates: string[] = [storedLang(), browserLang()]): string {
+  for (const c of candidates) if (isBlogLang(c)) return c;
+  return DEFAULT_BLOG_LANG;
+}
+
+// Languages to offer in a list's switcher: those with posts, plus the one
+// being shown (so an empty language still shows where you are).
+export function switchLangs(posts: any[], active: string): string[] {
+  const langs = availableLangs(posts);
+  return BLOG_LANGS.filter((l) => langs.includes(l) || l === active);
 }

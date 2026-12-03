@@ -7,13 +7,13 @@
     </div>
     <div class="post-tags" *ngIf="tags?.length">
       <a class="post-tag" *ngFor="let t of tags"
-        [routerLink]="preview ? null : ['/blog']" [queryParams]="preview ? null : { tag: t }">#{{ t }}</a>
+        [routerLink]="preview ? null : listLink" [queryParams]="preview ? null : { tag: t }">#{{ t }}</a>
     </div>
 
     <div class="post-langs" *ngIf="translations?.length">
       <span class="post-langs-label">Also read it in:</span>
       <a class="post-lang" *ngFor="let tr of translations"
-        [routerLink]="preview ? null : ['/blog', tr.slug]">{{ langLabel(tr.language) }}</a>
+        [routerLink]="preview ? null : postLink(tr)" [attr.hreflang]="tr.language">{{ langLabel(tr.language) }}</a>
     </div>
     <figure class="post-cover" *ngIf="coverImage">
       <div class="post-cover-frame">
@@ -22,7 +22,7 @@
       <figcaption class="post-cover-caption" *ngIf="coverCaption">{{ coverCaption }}</figcaption>
     </figure>
     <div class="post-body" [innerHTML]="bodyHtml"></div>
-    <a *ngIf="!preview && showBackLink" routerLink="/blog" class="back-link">&larr; Back to blog</a>
+    <a *ngIf="!preview && showBackLink" [routerLink]="listLink" class="back-link">&larr; Back to blog</a>
   </article>
 
   <aside class="post-sidebar" *ngIf="tocItems.length > 0 || relatedPosts.length > 0">
@@ -39,7 +39,7 @@
     <div class="post-related" *ngIf="relatedPosts.length > 0">
       <h2 class="sidebar-title">Related posts</h2>
       <a class="related-card" *ngFor="let rp of relatedPosts"
-        [routerLink]="preview ? null : ['/blog', rp.slug]">
+        [routerLink]="preview ? null : postLink(rp)">
         <div class="related-cover" *ngIf="rp.coverImage">
           <img [src]="rp.coverImage" [alt]="rp.title" />
         </div>

@@ -1,4 +1,6 @@
-import { availableLangs, pickLang, postsInLang, relatedInLang } from './blog-lang.util';
+import {
+  availableLangs, guessLang, isBlogLang, listLink, pickLang, postLink, postPath, postsInLang, relatedInLang, switchLangs,
+} from './blog-lang.util';
 
 // Regression: an article uploaded in several languages must not show its
 // versions mixed together. Each language lists only its own posts.
@@ -31,5 +33,21 @@ describe('blog-lang.util', () => {
     expect(pickLang(posts, ['en', 'es'])).toBe('en');
     expect(pickLang(posts, ['ca', ''])).toBe('es');
     expect(pickLang([], ['ca'])).toBe('ca');
+  });
+
+  it('puts the language in the URL path', () => {
+    expect(postLink(posts[0])).toEqual(['/blog', 'es', 'es-new']);
+    expect(postPath({ slug: 'x', language: null })).toBe('/blog/ca/x');
+    expect(listLink('en')).toEqual(['/blog', 'en']);
+    expect(listLink('fr')).toEqual(['/blog', 'ca']);
+    expect(isBlogLang('es')).toBeTrue();
+    expect(isBlogLang('english')).toBeFalse();
+  });
+
+  it('guesses the language before posts load and lists switcher options', () => {
+    expect(guessLang(['fr', 'es'])).toBe('es');
+    expect(guessLang(['', ''])).toBe('ca');
+    expect(switchLangs(posts, 'ca')).toEqual(['ca', 'es', 'en']);
+    expect(switchLangs(posts, 'es')).toEqual(['es', 'en']);
   });
 });

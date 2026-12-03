@@ -5,19 +5,20 @@
     <div class="blog-controls">
       <input type="search" class="blog-search" placeholder="Search posts…"
         [(ngModel)]="search" (ngModelChange)="onSearchChange()" />
-      <div class="lang-switch" *ngIf="availableLangs.length > 1">
-        <button type="button" class="lang-btn" *ngFor="let l of availableLangs"
-          [class.active]="activeLang === l" (click)="setLang(l)" [title]="langLabel(l)">{{ l | uppercase }}</button>
-      </div>
+      <nav class="lang-switch" *ngIf="langOptions.length > 1" aria-label="Language">
+        <a class="lang-btn" *ngFor="let l of langOptions" [routerLink]="['/blog', l]" queryParamsHandling="preserve"
+          [class.active]="activeLang === l" [attr.aria-current]="activeLang === l ? 'page' : null"
+          [attr.hreflang]="l" [attr.lang]="l" [title]="langLabel(l)">{{ l | uppercase }}</a>
+      </nav>
     </div>
 
     <div class="blog-filter" *ngIf="activeTag">
       <span>Filtering by <strong>#{{ activeTag }}</strong></span>
-      <a class="blog-filter-clear" routerLink="/blog">Clear filter ✕</a>
+      <a class="blog-filter-clear" [routerLink]="['/blog', activeLang]">Clear filter ✕</a>
     </div>
 
     <div class="blog-grid" *ngIf="pagedPosts.length > 0">
-      <a class="blog-card" *ngFor="let post of pagedPosts" [routerLink]="['/blog', post.slug]">
+      <a class="blog-card" *ngFor="let post of pagedPosts" [routerLink]="postLink(post)">
         <div class="blog-card-cover" *ngIf="post.coverImage">
           <img [src]="post.coverImage" [alt]="post.title" />
         </div>
@@ -38,7 +39,10 @@
       <button type="button" class="page-btn" [disabled]="page === totalPages" (click)="goToPage(page + 1)">Next ›</button>
     </nav>
 
-    <p class="blog-empty" *ngIf="loaded && filteredPosts.length === 0 && posts.length > 0">
+    <p class="blog-empty" *ngIf="loaded && langPosts.length === 0 && posts.length > 0">
+      No posts in {{ langLabel(activeLang) }} yet.
+    </p>
+    <p class="blog-empty" *ngIf="loaded && filteredPosts.length === 0 && langPosts.length > 0">
       No posts match your search.
     </p>
     <p class="blog-empty" *ngIf="loaded && posts.length === 0">No posts yet. Check back soon.</p>
