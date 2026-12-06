@@ -296,8 +296,8 @@
   display: inline-block;
 }
 
-.lg-total::before { background: #2563eb; }
-.lg-unique::before { background: #60a5fa; }
+.lg-total::before { background: #3b82f6; }
+.lg-unique::before { background: #f59e0b; }
 
 .chart-wrap {
   position: relative;
@@ -329,8 +329,8 @@
   pointer-events: none;
 }
 
-.hover-dot.dot-total { fill: #2563eb; }
-.hover-dot.dot-unique { fill: #60a5fa; }
+.hover-dot.dot-total { fill: #3b82f6; }
+.hover-dot.dot-unique { fill: #f59e0b; }
 
 .chart-tooltip {
   position: absolute;
@@ -378,8 +378,8 @@
   display: inline-block;
 }
 
-.tt-dot.tt-total { background: #2563eb; }
-.tt-dot.tt-unique { background: #60a5fa; }
+.tt-dot.tt-total { background: #3b82f6; }
+.tt-dot.tt-unique { background: #f59e0b; }
 
 .chart polyline,
 .chart line {
@@ -391,9 +391,14 @@
   stroke-width: 1;
 }
 
+.area-total {
+  fill: rgba(59, 130, 246, 0.14);
+  stroke: none;
+}
+
 .line-total {
   fill: none;
-  stroke: #2563eb;
+  stroke: #3b82f6;
   stroke-width: 2;
   stroke-linejoin: round;
   transition: opacity 0.25s ease;
@@ -401,9 +406,8 @@
 
 .line-unique {
   fill: none;
-  stroke: #60a5fa;
+  stroke: #f59e0b;
   stroke-width: 2;
-  stroke-dasharray: 4 3;
   stroke-linejoin: round;
   transition: opacity 0.25s ease;
 }

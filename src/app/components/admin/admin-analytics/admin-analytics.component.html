@@ -37,13 +37,14 @@
           <h3>Visits over time</h3>
           <div class="legend">
             <span class="lg lg-total">Total</span>
-            <span class="lg lg-unique">Unique</span>
+            <span class="lg lg-unique">Unique (daily)</span>
           </div>
         </div>
         <div class="chart-wrap" (mouseleave)="setHover(null)">
           <svg class="chart" [attr.viewBox]="'0 0 ' + chart.w + ' ' + chart.h" preserveAspectRatio="none">
             <line class="axis" [attr.x1]="chart.pad" [attr.y1]="chart.h - chart.pad"
               [attr.x2]="chart.w - chart.pad" [attr.y2]="chart.h - chart.pad"></line>
+            <polygon class="area-total" [attr.points]="chart.totalArea"></polygon>
             <polyline class="line-total" [attr.points]="chart.totalPts"></polyline>
             <polyline class="line-unique" [attr.points]="chart.uniquePts"></polyline>
 
@@ -68,7 +69,7 @@
             [style.left.%]="hoverLeftPct()">
             <div class="tt-date">{{ chart.points[hoverIndex].date }}</div>
             <div class="tt-row"><span class="tt-dot tt-total"></span>Total: <strong>{{ chart.points[hoverIndex].total }}</strong></div>
-            <div class="tt-row"><span class="tt-dot tt-unique"></span>Unique: <strong>{{ chart.points[hoverIndex].unique }}</strong></div>
+            <div class="tt-row"><span class="tt-dot tt-unique"></span>Unique (daily): <strong>{{ chart.points[hoverIndex].unique }}</strong></div>
           </div>
         </div>
         <div class="chart-x">

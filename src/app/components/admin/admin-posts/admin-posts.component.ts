@@ -1,7 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { BlogService } from '../../../services/blog.service';
 import { AuthService } from '../../../services/auth.service';
+
+const TREND_DAYS_KEY = 'pp_admin_trend_days';
+const TREND_OPTIONS = [7, 14, 30, 90];
+
+interface PostStats {
+  allTimeUnique: number;
+  series: { date: string; total: number; unique: number }[];
+}
 
 @Component({
   selector: 'app-admin-posts',
@@ -12,6 +21,12 @@ export class AdminPostsComponent implements OnInit {
   posts: any[] = [];
   loading = false;
   error = '';
+  // Per-post visit stats keyed by post id (all-time uniques + trend series).
+  stats: Record<number, PostStats | undefined> = {};
+  statsError = false;
+  trendOptions = TREND_OPTIONS;
+  trendDays = 30;
+  private statsSub?: Subscription;
 
   constructor(
     private blogService: BlogService,
@@ -20,7 +35,39 @@ export class AdminPostsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.trendDays = this.readTrendDays();
     this.loadPosts();
+  }
+
+  // Remembered trend window; storage may be unavailable (private mode, SSR).
+  private readTrendDays(): number {
+    try {
+      const v = parseInt(localStorage.getItem(TREND_DAYS_KEY) || '', 10);
+      return TREND_OPTIONS.includes(v) ? v : 30;
+    } catch {
+      return 30;
+    }
+  }
+
+  setTrendDays(v: any): void {
+    const d = +v;
+    if (!TREND_OPTIONS.includes(d)) return;
+    this.trendDays = d;
+    try { localStorage.setItem(TREND_DAYS_KEY, String(d)); } catch { /* ignore */ }
+    this.loadStats();
+  }
+
+  loadStats(): void {
+    this.statsSub?.unsubscribe();
+    this.statsError = false;
+    this.statsSub = this.blogService.adminPostStats(this.trendDays).subscribe({
+      next: (res: any) => {
+        const map: Record<number, PostStats> = {};
+        for (const s of (res?.stats ?? [])) map[s.id] = s;
+        this.stats = map;
+      },
+      error: () => { this.statsError = true; }
+    });
   }
 
   loadPosts(): void {
@@ -30,6 +77,7 @@ export class AdminPostsComponent implements OnInit {
       next: (res: any) => {
         this.posts = Array.isArray(res) ? res : (res?.posts ?? []);
         this.loading = false;
+        this.loadStats();
       },
       error: () => {
         this.error = 'Could not load posts.';

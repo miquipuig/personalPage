@@ -5,7 +5,7 @@
 }
 
 .admin-posts-inner {
-  max-width: 980px;
+  max-width: 1140px;
   margin: 0 auto;
 }
 
@@ -26,6 +26,7 @@
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -40,7 +41,7 @@
 
 .posts-table th,
 .posts-table td {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0.75rem;
   text-align: left;
   border-bottom: 1px solid #2a3340;
   color: #e2e8f0;
@@ -61,6 +62,7 @@
 
 .title-cell {
   font-weight: 500;
+  min-width: 11rem;
 }
 
 .muted {
@@ -176,4 +178,78 @@
 .views-cell i {
   margin-right: 4px;
   opacity: 0.7;
+}
+
+/* Visit stats: toolbar (legend + trend period) and the sparkline column. */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.legend {
+  display: inline-flex;
+  gap: 12px;
+}
+
+.lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lg::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.lg-total::before { background: #3b82f6; }
+.lg-unique::before { background: #f59e0b; }
+
+.trend-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.trend-select select {
+  background: #1b212b;
+  color: #e2e8f0;
+  border: 1px solid #3a4554;
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.82rem;
+}
+
+.stats-error {
+  margin-bottom: 0.5rem;
+}
+
+/* Wide table scrolls inside its own box on narrow screens instead of
+   widening the page. */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+
+.trend-col,
+.trend-cell {
+  width: 120px;
+  min-width: 90px;
+}
+
+.trend-cell {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }

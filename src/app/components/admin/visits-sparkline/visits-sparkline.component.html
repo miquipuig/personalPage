@@ -1,0 +1,9 @@
+<svg class="spark" [class.empty]="empty" [attr.viewBox]="'0 0 ' + w + ' ' + h"
+  preserveAspectRatio="none" role="img" [attr.aria-label]="summary">
+  <polygon class="area-total" [attr.points]="totalArea"></polygon>
+  <polyline class="line-total" [attr.points]="totalLine"></polyline>
+  <polyline class="line-unique" [attr.points]="uniqueLine"></polyline>
+  <rect *ngFor="let c of cols" class="col" [attr.x]="c.x" y="0" [attr.width]="c.w" [attr.height]="h">
+    <title>{{ c.label }}</title>
+  </rect>
+</svg>

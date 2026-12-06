@@ -15,6 +15,7 @@ interface ChartModel {
   w: number; h: number;
   pad: number;
   totalPts: string;
+  totalArea: string; // closed polygon under the total line
   uniquePts: string;
   maxY: number;
   xLabels: { x: number; label: string }[];
@@ -39,7 +40,7 @@ export class AdminAnalyticsComponent implements OnInit {
   selectedPage = '';
   selectedReferrer = '';
   data: any = { totals: {}, pages: [], referrers: [], countries: [], series: [] };
-  chart: ChartModel = { w: 1000, h: 240, pad: 28, totalPts: '', uniquePts: '', maxY: 1, xLabels: [], points: [], bandW: 0 };
+  chart: ChartModel = { w: 1000, h: 240, pad: 28, totalPts: '', totalArea: '', uniquePts: '', maxY: 1, xLabels: [], points: [], bandW: 0 };
   hoverIndex: number | null = null;
 
   private isBrowser: boolean;
@@ -156,9 +157,12 @@ export class AdminAnalyticsComponent implements OnInit {
       date: p.date, total: p.total, unique: p.unique,
       x: x(i), yTotal: y(p.total), yUnique: y(p.unique),
     }));
+    const totalPts = points.map((p) => `${p.x.toFixed(1)},${p.yTotal.toFixed(1)}`).join(' ');
+    const base = (H - pad).toFixed(1);
     this.chart = {
       w: W, h: H, pad, maxY,
-      totalPts: points.map((p) => `${p.x.toFixed(1)},${p.yTotal.toFixed(1)}`).join(' '),
+      totalPts,
+      totalArea: n ? `${points[0].x.toFixed(1)},${base} ${totalPts} ${points[n - 1].x.toFixed(1)},${base}` : '',
       uniquePts: points.map((p) => `${p.x.toFixed(1)},${p.yUnique.toFixed(1)}`).join(' '),
       xLabels: idxs.map((i) => ({ x: x(i), label: points[i].date.slice(5) })),
       points,

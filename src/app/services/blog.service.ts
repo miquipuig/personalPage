@@ -33,6 +33,12 @@ export class BlogService {
     return this.http.get('api/blog/admin/posts');
   }
 
+  // Per-post visit stats: all-time unique visitors + a daily {date,total,unique}
+  // series for the last `days` days (zero-filled by the server).
+  adminPostStats(days = 30): Observable<any> {
+    return this.http.get(`api/blog/admin/posts/stats?days=${days}`);
+  }
+
   getAdminPost(id: any): Observable<any> {
     return this.http.get(`api/blog/admin/posts/${id}`);
   }

@@ -17,12 +17,29 @@
 
     <div class="empty" *ngIf="!loading && posts.length === 0">No posts yet.</div>
 
-    <table class="posts-table" *ngIf="!loading && posts.length > 0">
+    <div class="table-toolbar" *ngIf="!loading && posts.length > 0">
+      <span class="legend" aria-hidden="true">
+        <span class="lg lg-total">Views</span>
+        <span class="lg lg-unique">Unique / day</span>
+      </span>
+      <label class="trend-select">
+        Trend
+        <select [ngModel]="trendDays" (ngModelChange)="setTrendDays($event)" aria-label="Trend period">
+          <option *ngFor="let d of trendOptions" [ngValue]="d">Last {{ d }} days</option>
+        </select>
+      </label>
+    </div>
+    <div class="muted stats-error" *ngIf="statsError">Could not load visit stats.</div>
+
+    <div class="table-scroll" *ngIf="!loading && posts.length > 0">
+    <table class="posts-table">
       <thead>
         <tr>
           <th>Title</th>
           <th>Status</th>
-          <th>Views</th>
+          <th title="Total views, all time">Views</th>
+          <th title="Unique visitors, all time">Unique</th>
+          <th class="trend-col">Trend ({{ trendDays }}d)</th>
           <th>Updated</th>
           <th class="actions-col">Actions</th>
         </tr>
@@ -39,7 +56,11 @@
             </span>
             <div class="muted sched-when" *ngIf="isScheduled(post)">{{ post.publishedAt | date:'medium' }}</div>
           </td>
-          <td class="views-cell"><i class="bi bi-eye"></i> {{ post.views || 0 }}</td>
+          <td class="views-cell" title="Total views, all time"><i class="bi bi-eye"></i> {{ post.views || 0 }}</td>
+          <td class="views-cell" title="Unique visitors, all time"><i class="bi bi-person"></i> {{ stats[post.id]?.allTimeUnique ?? '–' }}</td>
+          <td class="trend-cell">
+            <app-visits-sparkline *ngIf="stats[post.id] as st" [series]="st.series"></app-visits-sparkline>
+          </td>
           <td class="muted">{{ post.updatedAt | date:'medium' }}</td>
           <td class="actions-col">
             <a class="btn btn-sm btn-outline" [routerLink]="['/admin/edit', post.id]"><i class="bi bi-pencil"></i> Edit</a>
@@ -53,6 +74,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
     </div>
   </div>
 </section>
